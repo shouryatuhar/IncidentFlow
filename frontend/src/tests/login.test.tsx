@@ -6,7 +6,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 
 describe('LoginPage Flow', () => {
-  it('renders login form and demo fill buttons', () => {
+  it('renders login form without demo shortcuts', () => {
     render(
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ToastProvider>
@@ -18,31 +18,9 @@ describe('LoginPage Flow', () => {
     );
 
     expect(screen.getByText(/DevOps incident management platform/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/engineer@incidentflow.dev/i)).toBeInTheDocument();
-    expect(screen.getByText(/Admin Demo/i)).toBeInTheDocument();
-    expect(screen.getByText(/Engineer Demo/i)).toBeInTheDocument();
-  });
-
-  it('populates fields when Admin Demo button is clicked', () => {
-    render(
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <ToastProvider>
-          <AuthProvider>
-            <LoginPage />
-          </AuthProvider>
-        </ToastProvider>
-      </BrowserRouter>
-    );
-
-    const adminDemoBtn = screen.getByText(/Admin Demo/i);
-    fireEvent.click(adminDemoBtn);
-
-    const emailInput = screen.getByPlaceholderText(/engineer@incidentflow.dev/i) as HTMLInputElement;
-    expect(emailInput.value).toBe('admin@incidentflow.dev');
-
-    const engDemoBtn = screen.getByText(/Engineer Demo/i);
-    fireEvent.click(engDemoBtn);
-    expect(emailInput.value).toBe('engineer@incidentflow.dev');
+    expect(screen.getByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Admin Demo/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Engineer Demo/i)).not.toBeInTheDocument();
   });
 
   it('handles login submission', async () => {
@@ -75,7 +53,7 @@ describe('LoginPage Flow', () => {
       </BrowserRouter>
     );
 
-    const emailInput = screen.getByPlaceholderText(/engineer@incidentflow.dev/i);
+    const emailInput = screen.getByPlaceholderText(/you@example.com/i);
     const passwordInput = screen.getByPlaceholderText(/••••••••••••/i);
     const submitBtn = screen.getByRole('button', { name: /Sign In to IncidentFlow/i });
 

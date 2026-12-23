@@ -36,7 +36,8 @@ export class CommentsService {
       where: { id: authorId },
     });
 
-    const comment = await prisma.incidentComment.create({
+    return prisma.$transaction(async (tx) => {
+    const comment = await tx.incidentComment.create({
       data: {
         incidentId,
         authorId,
@@ -50,7 +51,7 @@ export class CommentsService {
     });
 
     // Automatically create a timeline event
-    await prisma.timelineEvent.create({
+    await tx.timelineEvent.create({
       data: {
         incidentId,
         actorId: authorId,
@@ -60,5 +61,6 @@ export class CommentsService {
     });
 
     return comment;
+    });
   }
 }
