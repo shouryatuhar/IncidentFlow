@@ -237,14 +237,7 @@ IncidentFlow includes an optional, realistic development seed script (`npm run d
 > - **Clean Production Start**: In production (`NODE_ENV=production`), the application never automatically executes the seed script. Apply versioned migrations with `npm run db:migrate`; the UI displays empty states until records are added.
 > - **Safe seeding**: The seed script only runs against local PostgreSQL by default. It deletes and recreates demo records, so use a disposable local database. Seeding a non-local database requires the deliberate `FORCE_SEED=true` override.
 
-### Seed Accounts (Local Development)
-
-| Role | Email | Password | Permissions |
-|------|-------|----------|-------------|
-| **ADMIN** | `admin@incidentflow.dev` | `Password123!` | Full admin management + Services CRUD |
-| **ENGINEER** | `engineer@incidentflow.dev` | `Password123!` | Incident investigation, triage & comments |
-| **SRE** | `sre@incidentflow.dev` | `Password123!` | Engineer triage & comments |
-| **DEVOPS** | `devops@incidentflow.dev` | `Password123!` | Engineer triage & comments |
+The seed is intended only for disposable local databases. Provision production accounts through a controlled process and use unique credentials.
 
 ---
 
@@ -308,7 +301,7 @@ npm run dev:backend
 npm run dev:frontend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. Click **Admin Demo** or **Engineer Demo** to sign in immediately.
+Open [http://localhost:3000](http://localhost:3000) in your browser. Sign in using an account provisioned for your environment.
 
 ---
 

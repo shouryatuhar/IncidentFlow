@@ -56,8 +56,8 @@ export const IncidentDetailPage: React.FC = () => {
   // Incident Update Mutation
   const updateMutation = useMutation({
     mutationFn: (payload: UpdateIncidentParams) => incidentsApi.update(id!, payload),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(['incident', id], updated);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['incident', id] });
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
       queryClient.invalidateQueries({ queryKey: ['timeline', id] });

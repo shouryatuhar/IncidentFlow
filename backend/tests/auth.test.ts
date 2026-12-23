@@ -32,6 +32,20 @@ describe('Authentication API', () => {
     expect(res.body.data.token).toBeDefined();
   });
 
+  it('does not grant admin privileges through public registration', async () => {
+    const email = `authtest_admin_${Date.now()}@incidentflow.dev`;
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Privilege Test', email, password: 'Password123!', role: 'ADMIN',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.data.user.role).toBe('ENGINEER');
+    expect((await prisma.user.findUnique({ where: { email } }))?.role).toBe('ENGINEER');
+    const forbidden = await request(app).post('/api/services')
+      .set('Authorization', `Bearer ${res.body.data.token}`)
+      .send({ name: 'Forbidden service', description: 'Should not be created' });
+    expect(forbidden.status).toBe(403);
+  });
+
   it('should reject registration with duplicate email', async () => {
     const res = await request(app)
       .post('/api/auth/register')

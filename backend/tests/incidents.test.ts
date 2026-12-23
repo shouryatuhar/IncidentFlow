@@ -101,6 +101,18 @@ describe('Incidents and Timeline API', () => {
     expect(eventTypes).toContain('CREATED');
   });
 
+  it('rejects unknown assignees and services without changing the incident', async () => {
+    const missingId = '00000000-0000-4000-8000-000000000001';
+    for (const body of [{ assigneeId: missingId }, { serviceId: missingId }]) {
+      const response = await request(app).patch(`/api/incidents/${createdIncidentId}`)
+        .set('Authorization', `Bearer ${engineerToken}`).send(body);
+      expect(response.status).toBe(404);
+    }
+    const incident = await prisma.incident.findUniqueOrThrow({ where: { id: createdIncidentId } });
+    expect(incident.serviceId).toBe(testService.id);
+    expect(incident.assigneeId).toBe(engineerUser.id);
+  });
+
   it('should retrieve the incident by ID with all relations', async () => {
     const res = await request(app)
       .get(`/api/incidents/${createdIncidentId}`)

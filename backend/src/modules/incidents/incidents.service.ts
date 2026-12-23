@@ -127,12 +127,12 @@ export class IncidentsService {
       const assignee = await prisma.user.findUnique({
         where: { id: input.assigneeId },
       });
-      if (assignee) {
-        assigneeName = assignee.name;
-      }
+      if (!assignee) throw new NotFoundError(`Assignee with ID ${input.assigneeId} not found`);
+      assigneeName = assignee.name;
     }
 
-    const incident = await prisma.incident.create({
+    return prisma.$transaction(async (tx) => {
+    const incident = await tx.incident.create({
       data: {
         title: input.title,
         description: input.description,
@@ -154,7 +154,7 @@ export class IncidentsService {
     });
 
     // Record initial timeline events
-    await prisma.timelineEvent.create({
+    await tx.timelineEvent.create({
       data: {
         incidentId: incident.id,
         actorId: reporterId,
@@ -164,7 +164,7 @@ export class IncidentsService {
     });
 
     if (assigneeName) {
-      await prisma.timelineEvent.create({
+      await tx.timelineEvent.create({
         data: {
           incidentId: incident.id,
           actorId: reporterId,
@@ -175,6 +175,7 @@ export class IncidentsService {
     }
 
     return incident;
+    });
   }
 
   static async update(id: string, input: UpdateIncidentInput, actorId: string) {
@@ -201,6 +202,7 @@ export class IncidentsService {
 
     if (input.serviceId !== undefined && input.serviceId !== incident.serviceId) {
       const newService = await prisma.service.findUnique({ where: { id: input.serviceId } });
+      if (!newService) throw new NotFoundError(`Service with ID ${input.serviceId} not found`);
       if (newService) {
         updateData.service = { connect: { id: newService.id } };
         timelineEventsToCreate.push({
@@ -251,6 +253,7 @@ export class IncidentsService {
         const newAssignee = await prisma.user.findUnique({
           where: { id: input.assigneeId },
         });
+        if (!newAssignee) throw new NotFoundError(`Assignee with ID ${input.assigneeId} not found`);
         if (newAssignee) {
           updateData.assignee = { connect: { id: newAssignee.id } };
           timelineEventsToCreate.push({
@@ -261,7 +264,8 @@ export class IncidentsService {
       }
     }
 
-    const updatedIncident = await prisma.incident.update({
+    return prisma.$transaction(async (tx) => {
+    const updatedIncident = await tx.incident.update({
       where: { id },
       data: updateData,
       include: {
@@ -277,7 +281,7 @@ export class IncidentsService {
 
     // Create any recorded timeline events
     for (const evt of timelineEventsToCreate) {
-      await prisma.timelineEvent.create({
+      await tx.timelineEvent.create({
         data: {
           incidentId: id,
           actorId,
@@ -288,6 +292,7 @@ export class IncidentsService {
     }
 
     return updatedIncident;
+    });
   }
 
   static async delete(id: string) {

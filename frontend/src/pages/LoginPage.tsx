@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/common/Button';
-import { Lock, Mail, ArrowRight, ShieldCheck, Wrench } from 'lucide-react';
+import { Lock, Mail, ArrowRight } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -36,11 +36,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-  };
-
   return (
     <div className="min-h-screen bg-[#111411] flex flex-col items-center justify-center p-4 selection:bg-[#a2aa83]/30">
       <div className="w-full max-w-sm space-y-4">
@@ -69,7 +64,7 @@ export const LoginPage: React.FC = () => {
                 <input
                   type="email"
                   required
-                  placeholder="engineer@incidentflow.dev"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full h-8 pl-8 pr-2.5 bg-[#111411] border border-[#30372f] hover:border-[#3c453a] focus:border-[#a2aa83] rounded-[5px] text-xs text-[#dce1d8] placeholder-[#818b7e] focus:outline-none transition-colors"
@@ -105,35 +100,6 @@ export const LoginPage: React.FC = () => {
             </Button>
           </form>
 
-          {/* Quick Demo Fill Buttons */}
-          <div className="pt-3 border-t border-[#30372f] space-y-2">
-            <div className="text-center space-y-0.5">
-              <span className="text-[10px] font-mono text-[#818b7e] block uppercase tracking-wider">
-                Demo Accounts
-              </span>
-              <p className="text-[11px] text-[#667061]">
-                Pre-configured evaluation credentials with full interactive access
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('admin@incidentflow.dev')}
-                className="flex items-center justify-center gap-1.5 h-7 bg-[#252b25] hover:bg-[#1f2026] border border-[#2e352d] rounded-[5px] text-xs font-medium text-[#c6cdc1] hover:text-[#ffffff] transition-colors cursor-pointer"
-              >
-                <ShieldCheck className="w-3 h-3 text-[#a2aa83]" />
-                Admin Demo
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('engineer@incidentflow.dev')}
-                className="flex items-center justify-center gap-1.5 h-7 bg-[#252b25] hover:bg-[#1f2026] border border-[#2e352d] rounded-[5px] text-xs font-medium text-[#c6cdc1] hover:text-[#ffffff] transition-colors cursor-pointer"
-              >
-                <Wrench className="w-3 h-3 text-[#b2bc94]" />
-                Engineer Demo
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Footer Link */}
